@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillSwap: peer skill exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f1;--card:#fff;--ink:#1a1a2e;--mut:#5b5f73;--pri:#2d2a6e;--pri2:#e9e8f7;--amb:#e8a317;--ok:#18794e;--err:#b42318;--line:#d9dce3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0}
+header{background:var(--pri);color:#fff;padding:14px 16px}
+.top{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.brand p{margin:0;color:#cfcdf5;font-size:14px}
+.roll{display:inline-block;background:var(--amb);color:#1a1a2e;font-weight:700;border-radius:6px;padding:2px 10px;margin-top:4px;font-size:14px}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who label{font-size:14px}
+.pill{background:#fff2;border-radius:20px;padding:4px 12px;font-weight:600}
+.pill b{color:var(--amb);font-size:18px}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav div{max-width:1100px;margin:auto;display:flex;overflow-x:auto}
+nav button{border:0;background:none;padding:14px 18px;font:600 15px Figtree;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--pri);border-color:var(--pri)}
+main{max-width:1100px;margin:auto;padding:16px}
+.flash{padding:12px 14px;border-radius:8px;margin-bottom:14px;font-weight:500;display:flex;justify-content:space-between;gap:10px}
+.flash.ok{background:#e3f5ec;color:var(--ok);border:1px solid #a8dcc2}
+.flash.err{background:#fdeceb;color:var(--err);border:1px solid #f3b6b1}
+.flash button{border:0;background:none;font-size:18px;cursor:pointer;color:inherit}
+.bar{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:700px){.bar{grid-template-columns:1fr 1fr}.bar .f:first-child{grid-column:1/-1}}
+.f label{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+input,select{width:100%;padding:9px 10px;border:1px solid #aeb3c2;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--amb);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{font-size:19px;margin-bottom:2px}
+.meta{color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{background:var(--pri2);color:var(--pri);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.cost{float:right;background:var(--amb);color:#1a1a2e;font-weight:800;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-family:'Bricolage Grotesque'}
+.full{color:var(--err);font-weight:700}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slot,.btn{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:8px;padding:6px 10px;font:600 14px Figtree;cursor:pointer}
+.slot:hover,.btn:hover{background:var(--pri2)}
+.slot:disabled{border-color:var(--line);color:#9aa0b0;background:#f4f5f8;text-decoration:line-through;cursor:not-allowed}
+.btn.p{background:var(--pri);color:#fff}.btn.p:hover{background:#1f1d52}
+.btn.d{border-color:var(--err);color:var(--err)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px}
+.tw{overflow-x:auto}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{background:#f7f7fb}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--err);font-weight:700}
+.big{font:800 54px 'Bricolage Grotesque';color:var(--pri)}
+.empty{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mut)}
+.st{font-weight:700;border-radius:6px;padding:1px 8px;font-size:13px}
+.st.Booked{background:#fff3d6;color:#8a5a00}.st.Completed{background:#e3f5ec;color:var(--ok)}.st.Cancelled{background:#eceef3;color:var(--mut)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{background:var(--pri2);border-radius:20px;padding:2px 10px;font-size:13px}
+.chip button{border:0;background:none;cursor:pointer;color:var(--err);font-weight:700}
+.sub{margin:22px 0 10px;font-size:22px}
+.demo{background:#fff8e6;border:1px dashed var(--amb);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:13px}
+.demo select{width:auto;padding:3px}
+.foot{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+@media(prefers-reduced-motion:no-preference){.flash{animation:in .2s}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><h1>SkillSwap</h1><p>Teach one hour. Learn one hour. Keep every credit honest.</p>
+  <span class="roll" id="roll"></span></div>
+  <div class="who">
+    <label for="me">Acting as</label><select id="me" style="width:auto" onchange="setMe(this.value)"></select>
+    <span class="pill">Balance <b id="hb">0</b> credits</span>
+  </div>
+</div></header>
+<nav><div id="nav"></div></nav>
+<main><div id="flash"></div><div id="view"></div></main>
+<div class="foot"><label><input type="checkbox" id="demo" style="width:auto" onchange="S.demo=this.checked;save();render()"> Show demo tools</label>
+ &nbsp; <button class="btn" onclick="resetDemo()">Reset demo data</button></div>
+<script>
+const ROLL="2601030060"; // <- put your roll number here
+const KEY="skillswap.v1",H=36e5,START=10,MAXB=3;
+const TABS=["Marketplace","Wallet","My Sessions","Mentor Desk"];
+const CATS=["Programming","Languages","Music","Design","Academics","Lifestyle"];
+const LVLS=["Beginner","Intermediate","Advanced"];
+let S,tab="Marketplace",F={q:"",cat:"",lvl:"",sort:""},tmp=[],flash=null;
+
+function seed(){
+  const now=Date.now(),sl=(a)=>a.map((h,i)=>({id:"s"+Math.random().toString(36).slice(2,9),start:Math.round((now+h*H)/6e5)*6e5}));
+  const M=[["m1","Aarav Mehta"],["m2","Meera Nair"],["m3","Kabir Singh"],["m4","Isha Rao"],["m5","Rohan Das"]];
+  const O=[
+   ["Python basics for first-years","m1","Programming","Beginner",60,3,4.6,12,[1.2,26,50]],
+   ["Git and GitHub workflow","m1","Programming","Intermediate",30,2,4.4,8,[5.5,26,74]],
+   ["React hooks deep dive","m3","Programming","Advanced",60,5,4.9,6,[8,30,100]],
+   ["Conversational Spanish","m2","Languages","Beginner",60,3,4.7,15,[3,28,52]],
+   ["French pronunciation clinic","m2","Languages","Intermediate",30,2,4.2,5,[6,53]],
+   ["Guitar: first five chords","m4","Music","Beginner",60,3,4.8,20,[2,27,76]],
+   ["Music theory for producers","m4","Music","Advanced",60,4,4.5,7,[12,60]],
+   ["Figma for app mockups","m5","Design","Intermediate",60,4,4.6,9,[4,26,98]],
+   ["Logo design fundamentals","m5","Design","Beginner",30,1,4.1,11,[7,31]],
+   ["Calculus exam rescue","m3","Academics","Intermediate",60,4,4.7,14,[9,33,57]],
+   ["Statistics without tears","m1","Academics","Beginner",30,2,4.3,10,[10,34]],
+   ["Meal prep on a budget","m2","Lifestyle","Beginner",30,1,4.5,13,[11,35,59]],
+   ["Public speaking confidence","m4","Lifestyle","Advanced",60,5,4.9,4,[14]],
+   ["Photo editing with Lightroom","m5","Design","Advanced",60,5,4.4,3,[]]
+  ];
+  return{me:"m2",demo:false,members:M.map(([id,name])=>({id,name})),
+   offers:O.map((o,i)=>({id:"o"+(i+1),title:o[0],mentor:o[1],cat:o[2],lvl:o[3],dur:o[4],cost:o[5],r0:o[6],n0:o[7],slots:sl(o[8])})),
+   bookings:[],ledger:[]};
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.offers)return s}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+
+/* ---------- core rules (all credit movement lives here) ---------- */
+const uid=()=>{let id;do{id="BK-"+Math.random().toString(36).slice(2,8).toUpperCase()}while(S.bookings.some(b=>b.id===id));return id};
+const bal=m=>START+S.ledger.filter(l=>l.member===m).reduce((a,l)=>a+l.amt,0);
+const offer=id=>S.offers.find(o=>o.id===id);
+const mem=id=>(S.members.find(m=>m.id===id)||{}).name||"?";
+const slotOf=(o,id)=>o.slots.find(s=>s.id===id);
+const takenBy=(slotId)=>S.bookings.find(b=>b.slotId===slotId&&b.status!=="Cancelled");
+const rating=o=>{const r=S.bookings.filter(b=>b.offerId===o.id&&b.rating).map(b=>b.rating);return(o.r0*o.n0+r.reduce((a,x)=>a+x,0))/(o.n0+r.length)};
+const openSlots=o=>o.slots.filter(s=>s.start>Date.now()&&!takenBy(s.id));
+const fail=m=>({ok:false,msg:m}),pass=m=>({ok:true,msg:m});
+const ledger=(member,amt,type,b,note)=>S.ledger.push({id:"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),member,ts:Date.now(),amt,type,bookingId:b.id,note});
+
+function book(oid,sid){
+  const o=offer(oid),s=o&&slotOf(o,sid),me=S.me;
+  if(!o||!s)return fail("That offer or slot no longer exists.");
+  if(o.mentor===me)return fail("You can't book your own offer.");
+  if(s.start<=Date.now())return fail("That slot has already started or is in the past.");
+  if(takenBy(sid))return fail("Slot unavailable: someone else has already booked it.");
+  const act=S.bookings.filter(b=>b.learner===me&&b.status==="Booked");
+  if(act.length>=MAXB)return fail("Booking limit reached: you already have "+MAXB+" active bookings.");
+  const end=s.start+o.dur*6e4;
+  const clash=act.find(b=>{const bo=offer(b.offerId),bs=slotOf(bo,b.slotId);return s.start<bs.start+bo.dur*6e4&&bs.start<end});
+  if(clash)return fail("Time clash: this overlaps your session \""+offer(clash.offerId).title+"\" at "+fmt(slotOf(offer(clash.offerId),clash.slotId).start)+".");
+  if(bal(me)<o.cost)return fail("Not enough credits: this costs "+o.cost+" and your balance is "+bal(me)+".");
+  const b={id:uid(),offerId:oid,slotId:sid,learner:me,status:"Booked",cost:o.cost,rating:null,at:Date.now()};
+  S.bookings.push(b);ledger(me,-o.cost,"Booking",b,"Booked "+o.title);
+  return pass("Booked! Your booking ID is "+b.id+". "+o.cost+" credits deducted.");
+}
+function cancel(bid){
+  const b=S.bookings.find(x=>x.id===bid);
+  if(!b||b.learner!==S.me)return fail("Booking not found for this member.");
+  if(b.status!=="Booked")return fail("Only Booked sessions can be cancelled. This one is "+b.status+".");
+  const o=offer(b.offerId),s=slotOf(o,b.slotId),full=s.start-Date.now()>=2*H;
+  const ref=full?b.cost:Math.floor(b.cost/2);
+  b.status="Cancelled";if(ref>0)ledger(b.learner,ref,"Refund",b,(full?"Full":"50%")+" refund: "+o.title);
+  else ledger(b.learner,0,"Refund",b,"No refund: "+o.title);
+  return pass((full?"Cancelled with a full refund of ":"Cancelled less than 2 hours before start: 50% refund of ")+ref+" credits. The slot is open again.");
+}
+function complete(bid){
+  const b=S.bookings.find(x=>x.id===bid),o=b&&offer(b.offerId);
+  if(!b||o.mentor!==S.me)return fail("Only the mentor of this offer can complete it.");
+  if(b.status==="Cancelled")return fail("A cancelled session can't be marked Completed.");
+  if(b.status==="Completed")return fail("This session is already Completed.");
+  if(Date.now()<slotOf(o,b.slotId).start)return fail("You can mark a session Completed only after its start time.");
+  b.status="Completed";ledger(o.mentor,b.cost,"Earning",b,"Taught "+o.title+" to "+mem(b.learner));
+  return pass("Completed. "+b.cost+" credits added to your wallet.");
+}
+function rate(bid,v){
+  const b=S.bookings.find(x=>x.id===bid);
+  if(!b||b.learner!==S.me)return fail("Booking not found for this member.");
+  if(b.status!=="Completed")return fail("You can rate only Completed sessions.");
+  if(b.rating)return fail("You've already rated this session.");
+  if(!(v>=1&&v<=5))return fail("Choose a rating from 1 to 5.");
+  b.rating=v;return pass("Thanks! Rating saved.");
+}
+function create(f){
+  const t=f.title.trim(),c=Number(f.cost);
+  if(t.length<3)return fail("Enter a title of at least 3 characters.");
+  if(!CATS.includes(f.cat))return fail("Choose a category.");
+  if(!LVLS.includes(f.lvl))return fail("Choose a level.");
+  if(![30,60].includes(Number(f.dur)))return fail("Duration must be 30 or 60 minutes.");
+  if(!Number.isInteger(c)||c<1||c>5)return fail("Credit cost must be a whole number from 1 to 5.");
+  if(!tmp.length)return fail("Add at least one time slot.");
+  if(tmp.some(x=>x<=Date.now()))return fail("All slots must be in the future.");
+  if(tmp.some(x=>x>Date.now()+7*24*H))return fail("Slots must be within the next 7 days.");
+  S.offers.push({id:"o"+Date.now().toString(36),title:t,mentor:S.me,cat:f.cat,lvl:f.lvl,dur:Number(f.dur),cost:c,r0:0,n0:0,
+    slots:tmp.map(x=>({id:"s"+Math.random().toString(36).slice(2,9),start:x}))});
+  tmp=[];return pass("Offer \""+t+"\" is live in the marketplace.");
+}
+function shift(bid,h){
+  const b=S.bookings.find(x=>x.id===bid);if(!b||b.status!=="Booked")return fail("Only Booked sessions can be moved.");
+  slotOf(offer(b.offerId),b.slotId).start=Date.now()+Number(h)*H;return pass("Demo: start time moved.");
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const fmt=t=>new Date(t).toLocaleString([], {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opts=(a,sel,ph)=>(ph?`<option value="">${ph}</option>`:"")+a.map(x=>`<option ${x===sel?"selected":""}>${x}</option>`).join("");
+function act(r){flash=r;save();render()}
+function setMe(v){S.me=v;flash=null;save();render()}
+function setTab(t){tab=t;flash=null;render()}
+function resetDemo(){if(confirm("Reset all demo data to the starting state?")){S=seed();tmp=[];F={q:"",cat:"",lvl:"",sort:""};flash=pass("Demo data restored.");save();render()}}
+function addSlot(){const v=$("slotIn").value;if(!v){flash=fail("Pick a date and time first.");return render()}tmp.push(new Date(v).getTime());tmp.sort();tab="Mentor Desk";render(true)}
+function delSlot(i){tmp.splice(i,1);render(true)}
+function submitOffer(){act(create({title:$("t").value,cat:$("c").value,lvl:$("l").value,dur:$("d").value,cost:$("k").value}))}
+
+function render(keep){
+  $("roll").textContent="Roll number: "+ROLL;
+  $("me").innerHTML=S.members.map(m=>`<option value="${m.id}" ${m.id===S.me?"selected":""}>${esc(m.name)}</option>`).join("");
+  $("hb").textContent=bal(S.me);$("demo").checked=!!S.demo;
+  $("nav").innerHTML=TABS.map(t=>`<button class="${t===tab?"on":""}" onclick="setTab('${t}')">${t}</button>`).join("");
+  $("flash").innerHTML=flash?`<div class="flash ${flash.ok?"ok":"err"}" role="${flash.ok?"status":"alert"}"><span>${esc(flash.msg)}</span><button aria-label="Dismiss" onclick="flash=null;render()">×</button></div>`:"";
+  $("view").innerHTML=({Marketplace:vMarket,Wallet:vWallet,"My Sessions":vSessions,"Mentor Desk":vMentor})[tab]();
+  if(tab==="Marketplace")list();
+}
+function vMarket(){
+  return `<div class="bar">
+   <div class="f"><label for="q">Search title or mentor</label><input id="q" value="${esc(F.q)}" oninput="F.q=this.value;list()"></div>
+   <div class="f"><label for="fc">Category</label><select id="fc" onchange="F.cat=this.value;list()">${opts(CATS,F.cat,"All categories")}</select></div>
+   <div class="f"><label for="fl">Level</label><select id="fl" onchange="F.lvl=this.value;list()">${opts(LVLS,F.lvl,"All levels")}</select></div>
+   <div class="f"><label for="fs">Sort by</label><select id="fs" onchange="F.sort=this.value;list()">
+    ${[["","Default"],["cost-asc","Credit cost: low to high"],["cost-desc","Credit cost: high to low"],["rate-desc","Rating: high to low"],["rate-asc","Rating: low to high"]].map(([v,t])=>`<option value="${v}" ${v===F.sort?"selected":""}>${t}</option>`).join("")}</select></div>
+  </div><div id="list" class="grid"></div>`;
+}
+function list(){
+  const q=F.q.trim().toLowerCase();
+  let a=S.offers.filter(o=>(!q||o.title.toLowerCase().includes(q)||mem(o.mentor).toLowerCase().includes(q))&&(!F.cat||o.cat===F.cat)&&(!F.lvl||o.lvl===F.lvl));
+  const [k,d]=F.sort.split("-");
+  if(k)a.sort((x,y)=>((k==="cost"?x.cost-y.cost:rating(x)-rating(y)))*(d==="desc"?-1:1));
+  $("list").innerHTML=a.length?a.map(card).join(""):`<div class="empty" style="grid-column:1/-1">No offers match your search. Clear a filter or try a different word.</div>`;
+}
+function card(o){
+  const os=openSlots(o),mine=o.mentor===S.me,n=S.bookings.filter(b=>b.offerId===o.id&&b.rating).length+o.n0;
+  return `<article class="card"><div class="cost" title="Credit cost">${o.cost}</div>
+   <h3>${esc(o.title)}</h3><div class="meta">with ${esc(mem(o.mentor))}${mine?" (you)":""}</div>
+   <div class="tags"><span class="tag">${o.cat}</span><span class="tag">${o.lvl}</span><span class="tag">${o.dur} min</span></div>
+   <div class="meta">${n?"★ "+rating(o).toFixed(1)+" ("+n+" ratings)":"No ratings yet"} · ${os.length?os.length+" open slot"+(os.length>1?"s":""):`<span class="full">Fully Booked</span>`}</div>
+   <div class="slots">${o.slots.filter(s=>s.start>Date.now()).sort((a,b)=>a.start-b.start).map(s=>{const t=takenBy(s.id);
+     return `<button class="slot" ${t||mine?"disabled":""} onclick="act(book('${o.id}','${s.id}'))" aria-label="Book ${fmt(s.start)}">${fmt(s.start)}</button>`}).join("")}</div>
+   ${mine?`<div class="meta" style="margin-top:6px">This is your own offer, so you can't book it.</div>`:""}</article>`;
+}
+function vWallet(){
+  const L=S.ledger.filter(l=>l.member===S.me).sort((a,b)=>b.ts-a.ts),sum=L.reduce((a,l)=>a+l.amt,0);
+  return `<div class="card"><div class="meta">Current balance</div><div class="big">${bal(S.me)}</div>
+   <div class="meta">Starting ${START} credits ${sum>=0?"+":"−"} ${Math.abs(sum)} from ${L.length} ledger entr${L.length===1?"y":"ies"} = ${START+sum}</div>
+   <p><button class="btn" onclick="csv()">Export ledger as CSV</button></p></div>
+  <h2 class="sub">Ledger</h2>`+(L.length?`<div class="tw"><table><tr><th>Date</th><th>Type</th><th>Session</th><th>Booking ID</th><th>Amount</th></tr>
+   ${L.map(l=>`<tr><td>${fmt(l.ts)}</td><td>${l.type}</td><td>${esc(l.note)}</td><td>${l.bookingId}</td><td class="${l.amt>=0?"pos":"neg"}">${l.amt>0?"+":""}${l.amt}</td></tr>`).join("")}</table></div>`
+   :`<div class="empty">No transactions yet. Book a session from the Marketplace to see it here.</div>`);
+}
+function csv(){const L=S.ledger.filter(l=>l.member===S.me);const r=[["date","type","amount","booking","note"],...L.map(l=>[new Date(l.ts).toISOString(),l.type,l.amt,l.bookingId,l.note])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"}));a.download="ledger-"+mem(S.me)+".csv";a.click()}
+const demoSel=b=>S.demo&&b.status==="Booked"?`<div class="demo">Demo: set start <select aria-label="Move start time" onchange="act(shift('${b.id}',this.value))"><option value="">choose…</option><option value="5">in 5 hours</option><option value="1">in 1 hour</option><option value="-0.1">6 min ago</option></select></div>`:"";
+function vSessions(){
+  const B=S.bookings.filter(b=>b.learner===S.me).sort((a,b)=>slotOf(offer(a.offerId),a.slotId).start-slotOf(offer(b.offerId),b.slotId).start);
+  if(!B.length)return `<div class="empty">You have no sessions yet. Pick one in the Marketplace.</div>`;
+  return `<p class="meta">Active bookings: ${B.filter(b=>b.status==="Booked").length} of ${MAXB}</p><div class="grid">`+B.map(b=>{const o=offer(b.offerId),s=slotOf(o,b.slotId);
+   return `<article class="card"><span class="st ${b.status}">${b.status}</span> <span class="meta">${b.id}</span>
+    <h3 style="margin-top:6px">${esc(o.title)}</h3><div class="meta">Mentor ${esc(mem(o.mentor))} · ${fmt(s.start)} · ${o.dur} min · ${b.cost} credits</div>
+    <div style="margin-top:10px">${b.status==="Booked"?`<button class="btn d" onclick="act(cancel('${b.id}'))">Cancel session</button>`:""}
+    ${b.status==="Completed"?(b.rating?`<span class="meta">Your rating: ${"★".repeat(b.rating)}</span>`:`<label class="meta" for="r${b.id}">Rate this session</label>
+      <select id="r${b.id}" style="width:auto" onchange="act(rate('${b.id}',Number(this.value)))"><option value="">Choose…</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} ★</option>`).join("")}</select>`):""}</div>${demoSel(b)}</article>`}).join("")+"</div>";
+}
+function vMentor(){
+  const mine=S.offers.filter(o=>o.mentor===S.me),ids=mine.map(o=>o.id);
+  const B=S.bookings.filter(b=>ids.includes(b.offerId)).sort((a,b)=>slotOf(offer(a.offerId),a.slotId).start-slotOf(offer(b.offerId),b.slotId).start);
+  return `<div class="card"><h2 style="font-size:22px">Create an offer</h2>
+   <div class="row" style="margin-top:10px">
+    <div class="f"><label for="t">Title</label><input id="t" maxlength="60"></div>
+    <div class="f"><label for="c">Category</label><select id="c">${opts(CATS,"","Choose…")}</select></div>
+    <div class="f"><label for="l">Level</label><select id="l">${opts(LVLS,"","Choose…")}</select></div>
+    <div class="f"><label for="d">Duration</label><select id="d"><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+    <div class="f"><label for="k">Credit cost (1 to 5)</label><input id="k" type="number" min="1" max="5" value="2"></div></div>
+   <div class="row"><div class="f"><label for="slotIn">Time slot (next 7 days)</label><input id="slotIn" type="datetime-local"></div>
+    <div class="f"><label>&nbsp;</label><button class="btn" onclick="keepForm();addSlot()">Add slot</button></div></div>
+   <div class="chips">${tmp.length?tmp.map((x,i)=>`<span class="chip">${fmt(x)} <button aria-label="Remove slot" onclick="keepForm();delSlot(${i})">×</button></span>`).join(""):`<span class="meta">No slots added yet.</span>`}</div>
+   <button class="btn p" onclick="submitOffer()">Publish offer</button></div>
+  <h2 class="sub">Bookings on your offers</h2>`+(B.length?`<div class="tw"><table><tr><th>Start</th><th>Skill</th><th>Learner</th><th>Booking</th><th>Status</th><th></th></tr>
+   ${B.map(b=>{const o=offer(b.offerId);return `<tr><td>${fmt(slotOf(o,b.slotId).start)}</td><td>${esc(o.title)}</td><td>${esc(mem(b.learner))}</td><td>${b.id}</td><td><span class="st ${b.status}">${b.status}</span></td>
+    <td>${b.status==="Booked"?`<button class="btn p" onclick="act(complete('${b.id}'))">Mark completed</button>`:""}${demoSel(b)}</td></tr>`}).join("")}</table></div>`
+   :`<div class="empty">No one has booked your offers yet.</div>`)+
+  `<h2 class="sub">Your offers</h2>`+(mine.length?`<div class="grid">${mine.map(card).join("")}</div>`:`<div class="empty">You haven't created any offers. Use the form above.</div>`);
+}
+let draft={};
+function keepForm(){["t","c","l","d","k"].forEach(i=>draft[i]=$(i).value);}
+const _r=render;render=function(k){_r(k);if(k&&tab==="Mentor Desk"&&$("t"))Object.keys(draft).forEach(i=>$(i).value=draft[i])};
+render();
+setInterval(()=>{if(tab==="Marketplace"&&document.activeElement.tagName!=="INPUT")list()},60000);
+</script>
+</body>
+</html>
